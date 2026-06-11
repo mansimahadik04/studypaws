@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPaws 🐾</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ 
+<!--PAGE 1: INTRO-->
+<div class="page active" id="pg-intro">
+    <div class="cat-avatar">
+    <img class="intro-cat" src="cat_original.png" alt="StudyPaws mascot">
+</div>
+    <div class="app-title">🐾 StudyPaws</div>
+    <div class="app-sub">Your cozy study companion - let's learn together!</div>
+    <button class="btn-primary" onclick="goTo('pg-setup')">Let's Study!</button>
+</div>
+
+<!--PAGE 2: SESSION SETUP-->
+<div class="page" id="pg-setup" style="background-image:url('studying_cat.png');position:relative;">
+    <div class="overlay"></div>
+    <div class="card">
+        <div class="card-title">🐾 Set Your Session</div>
+        <div class="card-sub">How long will you study today?</div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchMode('timer',this)">⏱ Timer</button>
+            <button class="tab" onclick="switchMode('stopwatch',this)">⏲ Stopwatch</button>
+        </div>
+        <div id="timer-setup">
+            <div class="timer-big" id="setup-disp">25:00</div>
+            <div class="sliders">
+                <div class="sl-row">
+                    <label>Hours</label>
+                    <input type="range" min="0" max="5" value="0" step="1" id="sl-h" oninput="updSetup()">
+                    <span id="v-h">0</span>
+                </div>
+                <div class="sl-row">
+                    <label>Mins</label>
+                    <input type="range" min="0" max="59" value="25" step="1" id="sl-m" oninput="updSetup()">
+                    <span id="v-m">25</span>
+                </div>
+                <div class="sl-row">
+                    <label>Secs</label>
+                    <input type="range" min="0" max="59" value="0" step="1" id="sl-s" oninput="updSetup()">
+                    <span id="v-s">0</span>
+                </div>
+            </div>
+        </div>
+        <div id="sw-setup" class="hidden">
+            <div class="sw-note">⏲ Stopwatch mode — your time will count up from 00:00</div>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:0.5rem;" onclick="startSession()">Start Studying 🐾</button>
+    </div>
+</div>
+
+<!--PAGE 3: ACTIVE STUDY TIMER-->
+<div class="page" id="pg-study" style="background-image:url('studying_cat.png');">
+    <div class="study-overlay"></div>
+    <div class="snav">
+        <div class="snav-logo">🐾 StudyPaws</div>
+    </div>
+    <div class="study-body">
+        <div class="timer-card">
+            <div class="t-label" id="mode-lbl">FOCUS SESSION</div>
+            <div class="ring-wrap">
+                <svg class="ring" viewBox="0 0 170 170">
+                    <circle class="rb" cx="85" cy="85" r="70"/>
+                    <circle class="rp" id="rp" cx="85" cy="85" r="70"
+                    stroke-dasharray="439.82" stroke-dashoffset="0"/>
+                </svg>
+                <div class="ring-time" id="t-disp">25:00</div>
+            </div>
+            <div class="mode-pill" id="m-pill">Timer Mode</div>
+            <div class="t-btns">
+                <button class="t-btn pri" id="pp-btn" onclick="toggleTimer()">⏸ Pause</button>
+                <button class="t-btn" onclick="resetTimer()">↺ Reset</button>
+                <button class="t-btn" onclick="goTo('pg-setup')">✕ End</button>
+            </div>
+            <button class="break-btn" onclick="goBreak()">☕ Take a Break</button>
+        </div>
+    </div>
+    <div class="bot-nav">
+        <button class="bn active" onclick="goTo('pg-study')"><span class="bn-i">⏱</span><span class="bn-l">TIMER</span></button>
+        <button class="bn" onclick="goTo('pg-todo')"><span class="bn-i">📋</span><span class="bn-l">TO-DO</span></button>
+        <button class="bn" onclick="goTo('pg-progress')"><span class="bn-i">📊</span><span class="bn-l">PROGRESS</span></button>
+    </div>
+</div>
+
+<!--PAGE 4: BREAK-->
+<div class="page" id="pg-break" style="background-image:url('break_page.png');">
+  <div class="break-card">
+    <h2>☕ Break Time!</h2>
+    <p>Rest your eyes, stretch a little, grab a snack 🐱</p>
+    <div class="break-time" id="brk-disp">05:00</div>
+    <div class="dur-btns">
+      <button class="dur-btn active" onclick="setBrk(5,this)">5 min</button>
+      <button class="dur-btn" onclick="setBrk(10,this)">10 min</button>
+      <button class="dur-btn" onclick="setBrk(15,this)">15 min</button>
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="endBreak()">Back to Studying 📚</button>
+  </div>
+</div>
+
+<!--PAGE 5: TO-DO LIST-->
+<div class="page" id="pg-todo" style="background-image:url('to_do_list_page.png');">
+    <div class="todo-inner">
+        <div class="pg-title">📋 My Tasks</div>
+        <div class="todo-row">
+            <input class="todo-inp" id="t-inp" placeholder="Add a new task..."
+            onkeydown="if(event.key==='Enter')addTodo()">
+            <button class="add-btn" onclick="addTodo()">+ Add</button>
+        </div>
+        <div class="filters">
+            <button class="f-btn active" onclick="setFilt('all',this)">All</button>
+            <button class="f-btn" onclick="setFilt('active',this)">Active</button>
+            <button class="f-btn" onclick="setFilt('done',this)">Done</button>
+        </div>
+        <div class="todo-list" id="todo-list"></div>
+    </div>
+    <div class="bot-nav">
+        <button class="bn" onclick="goTo('pg-study')"><span class="bn-i">⏱</span><span class="bn-l">TIMER</span></button>
+        <button class="bn active" onclick="goTo('pg-todo')"><span class="bn-i">📋</span><span class="bn-l">TO-DO</span></button>
+        <button class="bn" onclick="goTo('pg-progress')"><span class="bn-i">📊</span><span class="bn-l">PROGRESS</span></button>
+    </div>
+</div>
+
+<!--PAGE 6: PROGRESS TRACKER-->
+<div class="page" id="pg-progress" style="background-image:url('progress_tracker_page.png');">
+    <div class="prog-inner">
+        <div class="pg-title">📊 My Progress</div>
+        <div class="stats-grid">
+      <div class="s-card"><div class="s-icon">⏱</div><div class="s-val" id="p-hrs">0h 0m</div><div class="s-lbl">Study Time</div></div>
+      <div class="s-card"><div class="s-icon">🔥</div><div class="s-val" id="p-streak">0</div><div class="s-lbl">Day Streak</div></div>
+      <div class="s-card"><div class="s-icon">🐾</div><div class="s-val" id="p-sess">0</div><div class="s-lbl">Sessions Today</div></div>
+      <div class="s-card"><div class="s-icon">✅</div><div class="s-val" id="p-tasks">0</div><div class="s-lbl">Tasks Done</div></div>
+    </div>
+    <div class="g-section">
+      <h3>🎯 Daily Goal</h3>
+      <div class="g-labels"><span>Study progress</span><span id="g-lbl">0 / 2h</span></div>
+      <div class="g-bar"><div class="g-fill" id="g-fill" style="width:0%"></div></div>
+      <div class="goal-row">
+        <input class="goal-inp" type="number" id="g-inp"
+          placeholder="Daily goal (hours)" min="0.5" max="12" step="0.5">
+        <button class="set-btn" onclick="setGoal()">Set Goal</button>
+      </div>
+    </div>
+    <div class="streak-section">
+      <h3>📅 This Week</h3>
+      <div class="s-days" id="s-days"></div>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn" onclick="goTo('pg-study')"><span class="bn-i">⏱</span><span class="bn-l">TIMER</span></button>
+    <button class="bn" onclick="goTo('pg-todo')"><span class="bn-i">📋</span><span class="bn-l">TO-DO</span></button>
+    <button class="bn active" onclick="goTo('pg-progress')"><span class="bn-i">📊</span><span class="bn-l">PROGRESS</span></button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
